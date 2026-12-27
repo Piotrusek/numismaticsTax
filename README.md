@@ -7,7 +7,7 @@ Install required on server and client.
 
     ./gradlew build        (Windows: gradlew.bat build)     needs Java 21 and internet
 
-## Rules
+## Overview
 
 * Only normal vendors are affected. Creative vendors are not taxed and have no minimum.
   Salepoints and depositors are not affected.
@@ -41,7 +41,7 @@ Because access needs the player to be online, their vendors can't spend treasury
 
 ## Config
 
-`config/numismaticstax/pricing.json` (previous version kept as `pricing.json.bak`):
+`config/numismaticstax/pricing.json`:
 
     {
       "defaultTaxPercent": 10,
