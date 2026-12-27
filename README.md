@@ -64,16 +64,3 @@ Because access needs the player to be online, their vendors can't spend treasury
       "taxRates": { "#food": 23, "@create": 10 },
       "minimumPrices": { "minecraft:diamond": 64 }
     }
-
-The default rate on first start is 10%. To move the folder, change `FOLDER` in `ConfigStore.java`.
-
-## First test
-
-1. Set a sell vendor to 13 spurs with a food item at 23%: it should show 13 / 3 / 16.
-2. Buy from another account with a card, then with loose coins; check `/numismaticstax treasury`.
-3. Repeat with a buy-mode vendor and shift-click bulk trades.
-4. Check a creative vendor is unchanged, and that a price below a minimum is refused.
-5. Join a dedicated server (not only single player) and open the admin GUI.
-6. Remove `treasury.card` from a player and confirm their card stops working.
-7. With Simple Trading: trade with coins in the inventory, then with only bank money, then with neither.
-8. Press ready, change who pays: both must be Not Ready again. Also start the game without Simple Trading.
