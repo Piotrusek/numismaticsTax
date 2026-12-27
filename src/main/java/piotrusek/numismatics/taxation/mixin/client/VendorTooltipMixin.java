@@ -13,7 +13,7 @@ import piotrusek.numismatics.taxation.VendorTax;
 import piotrusek.numismatics.taxation.client.ClientPayloads;
 import piotrusek.numismatics.taxation.pricing.PriceRules;
 
-/** Shows price before tax, tax and total when looking at a vendor. */
+/** Shows the price, the tax inside it and what the seller gets when looking at a vendor. */
 @Mixin(value = VendorBlockEntity.class, remap = false)
 public abstract class VendorTooltipMixin {
     @Inject(method = "addToTooltip", at = @At("RETURN"))
@@ -25,17 +25,14 @@ public abstract class VendorTooltipMixin {
         if (quote == null) return;
 
         boolean buying = self.getMode() == VendorBlockEntity.Mode.BUY;
-        numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.net", MoneyText.of(quote.base())),
-                ChatFormatting.GRAY);
-        numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.tax", quote.percent(), MoneyText.of(quote.tax())),
-                ChatFormatting.GRAY);
         numismaticstax$line(tooltip, Component.translatable(
-                buying ? "numismaticstax.price.owner_pays" : "numismaticstax.price.gross", MoneyText.of(quote.total())),
-                ChatFormatting.GOLD);
-        if (buying) {
-            numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.you_receive", MoneyText.of(quote.base())),
-                    ChatFormatting.GREEN);
-        }
+                buying ? "numismaticstax.price.owner_pays" : "numismaticstax.price.buyer_pays",
+                MoneyText.of(quote.base())), ChatFormatting.GOLD);
+        numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.tax", quote.percent(),
+                MoneyText.of(quote.tax())), ChatFormatting.GRAY);
+        numismaticstax$line(tooltip, Component.translatable(
+                buying ? "numismaticstax.price.you_receive" : "numismaticstax.price.seller_gets",
+                MoneyText.of(quote.net())), ChatFormatting.GREEN);
         if (quote.belowMinimum()) {
             numismaticstax$line(tooltip, VendorTax.belowMinimumMessage(quote), ChatFormatting.RED);
         }

@@ -34,6 +34,15 @@ public abstract class TradeSessionMixin implements TaxedTrade {
     }
 
     @Override
+    public void numismaticstax$resetReady() {
+        playerAReady = false;
+        playerBReady = false;
+        TradeSession self = (TradeSession) (Object) this;
+        TradeGui.updateButton(self.getContainer(), true, false);
+        TradeGui.updateButton(self.getContainer(), false, false);
+    }
+
+    @Override
     public long numismaticstax$tax() {
         if (numismaticstax$tax < 0) numismaticstax$tax = TradeConfig.totalSpurs();
         return numismaticstax$tax;
@@ -53,10 +62,7 @@ public abstract class TradeSessionMixin implements TaxedTrade {
         if (!playerAReady || !playerBReady || completed) return;
         TradeSession self = (TradeSession) (Object) this;
         if (!SimpleTradingTax.charge(self)) {
-            playerAReady = false;
-            playerBReady = false;
-            TradeGui.updateButton(self.getContainer(), true, false);
-            TradeGui.updateButton(self.getContainer(), false, false);
+            numismaticstax$resetReady();
             ci.cancel();
         }
     }

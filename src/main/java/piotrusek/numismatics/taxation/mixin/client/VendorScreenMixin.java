@@ -17,7 +17,7 @@ import piotrusek.numismatics.taxation.VendorTax;
 import piotrusek.numismatics.taxation.client.ClientPayloads;
 import piotrusek.numismatics.taxation.pricing.PriceRules;
 
-/** Replaces the price line in the vendor's middle window with price, tax and what the buyer pays. */
+/** Replaces the price line in the vendor's middle window with price, tax and what the seller gets. */
 @Mixin(value = VendorScreen.class, remap = false)
 public abstract class VendorScreenMixin {
     /** Widest text that still fits inside the window. */
@@ -34,22 +34,22 @@ public abstract class VendorScreenMixin {
         PriceRules.Quote quote = rules == null || vendor.isCreativeVendor() ? null : VendorTax.quote(vendor, rules);
 
         if (quote == null) { // creative vendor or no trade item: price only
-            numismaticstax$line(graphics, font, Component.translatable("numismaticstax.price.net",
+            numismaticstax$line(graphics, font, Component.translatable("numismaticstax.price.listed",
                     MoneyText.of(vendor.getTotalPrice())), x, y, colour);
             return;
         }
 
-        numismaticstax$line(graphics, font, Component.translatable("numismaticstax.price.window",
-                MoneyText.of(quote.base()), quote.percent(), MoneyText.of(quote.tax())), x, y - 5, colour);
+        boolean buying = vendor.getMode() == VendorBlockEntity.Mode.BUY;
+        numismaticstax$line(graphics, font, Component.translatable(
+                buying ? "numismaticstax.price.owner_pays" : "numismaticstax.price.buyer_pays",
+                MoneyText.of(quote.base())), x, y - 5, colour);
 
         if (quote.belowMinimum()) {
             numismaticstax$line(graphics, font, Component.translatable("numismaticstax.price.minimum",
                     MoneyText.of(quote.minimum())), x, y + 4, 0xFF5555);
         } else {
-            boolean buying = vendor.getMode() == VendorBlockEntity.Mode.BUY;
-            numismaticstax$line(graphics, font, Component.translatable(
-                    buying ? "numismaticstax.price.owner_pays" : "numismaticstax.price.gross",
-                    MoneyText.of(quote.total())), x, y + 4, 0xFFD040);
+            numismaticstax$line(graphics, font, Component.translatable("numismaticstax.price.seller_line",
+                    MoneyText.of(quote.net()), quote.percent(), MoneyText.of(quote.tax())), x, y + 4, 0xFFD040);
         }
     }
 

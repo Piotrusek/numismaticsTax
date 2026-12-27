@@ -1,11 +1,9 @@
 {
-  "numismaticstax.price.net": "Before tax: %s",
-  "numismaticstax.price.tax": "Tax %s%%: %s",
-  "numismaticstax.price.gross": "Buyer pays: %s",
+  "numismaticstax.price.tax": "Tax %s%% (included): %s",
   "numismaticstax.price.owner_pays": "Owner pays: %s",
   "numismaticstax.price.you_receive": "You receive: %s",
   "numismaticstax.price.minimum": "Below the minimum of %s",
-  "numismaticstax.below_minimum": "Price is below the minimum of %s (before tax)",
+  "numismaticstax.below_minimum": "Price is below the minimum of %s",
   "numismaticstax.no_permission": "You don't have permission to do that",
   "numismaticstax.reload.ok": "Tax rules reloaded",
   "numismaticstax.reload.failed": "A config file is invalid, keeping its old values (see server log)",
@@ -22,7 +20,7 @@
   "numismaticstax.gui.tab.min": "Min prices",
   "numismaticstax.gui.default": "Default %",
   "numismaticstax.gui.help.tax": "mod:item, #food, #namespace:tag or @modid  |  percent",
-  "numismaticstax.gui.help.min": "mod:item  |  minimum spurs per single item, before tax",
+  "numismaticstax.gui.help.min": "item, #tag or @mod  |  min spurs per item",
   "numismaticstax.gui.key": "Item, tag or mod",
   "numismaticstax.gui.value": "Value",
   "numismaticstax.gui.add": "Add / update",
@@ -36,7 +34,6 @@
   "numismaticstax.trade.total": "Trade tax: %s",
   "numismaticstax.trade.share": "%s pays %s",
   "numismaticstax.trade.click": "Click to change who pays",
-  "numismaticstax.trade.changed": "%s changed the tax: %s",
   "numismaticstax.trade.cannot_pay": "You can't pay your share of the trade tax (%s)",
   "numismaticstax.trade.blocked": "Trade not completed: %s can't pay the trade tax",
   "numismaticstax.trade.paid": "Trade tax paid: %s",
@@ -44,5 +41,8 @@
   "numismaticstax.money.cogs": "%s cogs",
   "numismaticstax.money.spur": "%s spur",
   "numismaticstax.money.spurs": "%s spurs",
-  "numismaticstax.price.window": "Price %s + %s%% tax %s"
+  "numismaticstax.price.listed": "Price: %s",
+  "numismaticstax.price.buyer_pays": "Buyer pays: %s",
+  "numismaticstax.price.seller_gets": "Seller gets: %s",
+  "numismaticstax.price.seller_line": "Seller gets %s (%s%% tax: %s)"
 }

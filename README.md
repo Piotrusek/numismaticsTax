@@ -15,14 +15,16 @@ The jar appears in `build/libs/`. Pushing to GitHub also builds it (Actions tab,
 
 * Only normal vendors are affected. Creative vendors are not taxed and have no minimum.
   Salepoints and depositors are not affected.
-* The seller sets the price **before** tax. Tax = price x rate, rounded **up** to a whole spur,
-  calculated per trade (a shift-click bulk buy is several trades).
-* Sell mode: the buyer pays price + tax; the shop receives the price.
-* Buy mode: the player handing in items receives the price; the shop owner pays price + tax.
-* Coins: a buyer may use any coins that add up to exactly the total (no change is given).
+* The listed price is what gets paid. Tax = price x rate, rounded **up** to a whole spur, calculated per
+  trade and taken from the seller's share (never more than the price).
+* Coins: a buyer may use any coins that add up to exactly the price (no change is given).
+* Sell mode: the buyer pays the price; the shop receives price - tax.
+* Buy mode: the shop owner pays the price; the player handing in items receives price - tax.
 * Rate priority: exact item, then tag (highest wins if several match), then `@mod`, then default.
   `#food` means anything edible. Other tags are written in full, e.g. `#c:ingots`.
-* Minimum prices are per single item, before tax: a trade of 4 needs 4 x the minimum.
+* Minimum prices take the same keys and priority as tax rates (item, then tag with the highest value,
+  then `@mod`). A minimum of 0 on an item exempts it from a group minimum.
+* Minimum prices are per single item and apply to the listed price: a trade of 4 needs 4 x the minimum.
   A vendor priced below it refuses to trade, in both modes.
 
 ## Trades (only if Simple Trading 1.2.x is installed)

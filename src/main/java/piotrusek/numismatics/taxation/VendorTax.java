@@ -7,6 +7,7 @@ import dev.ithundxr.createnumismatics.content.backend.behaviours.SliderStylePric
 import dev.ithundxr.createnumismatics.content.coins.CoinItem;
 import dev.ithundxr.createnumismatics.content.coins.DiscreteCoinBag;
 import dev.ithundxr.createnumismatics.content.vendor.VendorBlockEntity;
+import dev.ithundxr.createnumismatics.util.ItemUtil;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.component.DataComponents;
@@ -52,31 +53,33 @@ public final class VendorTax {
         return values;
     }
 
-    /** Sell mode: the buyer pays price + tax, the shop gets the price. Returns the number of trades paid. */
-    public static int sell(VendorBlockEntity vendor, SliderStylePriceBehaviour price, Player player,
-                           InteractionHand hand, ReasonHolder reason, int maxTrades) {
+    /** Sell mode: the buyer pays the price, the shop gets it minus tax. Returns the number of trades paid. */
+    public static int sell(VendorBlockEntity vendor, Player player, InteractionHand hand, ReasonHolder reason, int maxTrades) {
         PriceRules.Quote quote = quote(vendor, ConfigStore.rules());
         if (quote == null) return 0;
         if (quote.belowMinimum()) {
             reason.setMessage(Component.translatable("numismaticstax.below_minimum", MoneyText.of(quote.minimum())));
             return 0;
         }
-        if (quote.total() > Integer.MAX_VALUE) return 0;
-        int total = (int) quote.total();
+        int price = (int) quote.base();
 
         int trades = 0;
         while (trades < maxTrades) {
             IDeductable card = IDeductable.get(player.getItemInHand(hand), player, reason);
-            boolean paid = card != null ? card.deduct(total, reason) : takeCoins(player, total);
+            boolean paid = card != null ? card.deduct(price, reason) : takeCoins(player, price);
             if (!paid) break;
-            price.addCoinsToSelf();
+            long net = quote.net();
+            for (Coin coin : Coin.valuesHighToLow()) {
+                if (net >= coin.value) vendor.addCoin(coin, (int) (net / coin.value));
+                net %= coin.value;
+            }
             if (quote.tax() > 0) Treasury.collect(quote.tax());
             trades++;
         }
         return trades;
     }
 
-    /** Any mix of inventory coins that adds up to exactly the total. */
+    /** Any mix of inventory coins that adds up to exactly the price. */
     private static boolean takeCoins(Player player, int amount) {
         Coin[] coins = Coin.values();
         int[] have = new int[coins.length];
@@ -95,8 +98,24 @@ public final class VendorTax {
         return true;
     }
 
+    /** Buy mode: hands the player who sold items the price minus tax, for one trade. */
+    public static void payPlayer(VendorBlockEntity vendor, Player player) {
+        PriceRules.Quote quote = quote(vendor, ConfigStore.rules());
+        if (quote == null) return;
+        long net = quote.net();
+        for (Coin coin : Coin.valuesHighToLow()) {
+            long count = net / coin.value;
+            net %= coin.value;
+            while (count > 0) {
+                int part = (int) Math.min(count, 64);
+                ItemUtil.givePlayerItem(player, coin.asStack(part));
+                count -= part;
+            }
+        }
+    }
+
     /**
-     * Buy mode: the player selling receives the price, the shop owner pays price + tax.
+     * Buy mode: the shop owner pays the listed price; the tax part of it goes to the treasury.
      * Returns the number of trades the owner can afford, and takes the money unless simulating.
      */
     public static int buy(VendorBlockEntity vendor, SliderStylePriceBehaviour price, DiscreteCoinBag storage,
@@ -111,7 +130,7 @@ public final class VendorTax {
             listed[i] = price.getPrice(coins[i]);
             stored[i] = storage.getDiscrete(coins[i]);
         }
-        Money.Payout payout = Money.payout(maxTrades, listed, quote.tax(), coinValues(), stored,
+        Money.Payout payout = Money.payout(maxTrades, listed, coinValues(), stored,
                 card == null ? 0 : card.getMaxWithdrawal());
         if (simulate || payout.trades() == 0) return payout.trades();
 

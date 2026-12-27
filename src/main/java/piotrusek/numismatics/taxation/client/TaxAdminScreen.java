@@ -132,9 +132,9 @@ public class TaxAdminScreen extends Screen {
         completion = "";
         if (!typed.isEmpty()) {
             Stream<String> options = BuiltInRegistries.ITEM.keySet().stream().map(Object::toString);
-            if (!minimumsTab && typed.startsWith("@")) {
+            if (typed.startsWith("@")) {
                 options = BuiltInRegistries.ITEM.keySet().stream().map(id -> "@" + id.getNamespace());
-            } else if (!minimumsTab && typed.startsWith("#")) {
+            } else if (typed.startsWith("#")) {
                 options = Stream.concat(Stream.of("#food"),
                         BuiltInRegistries.ITEM.getTagNames().map(tag -> "#" + tag.location()));
             }
@@ -167,14 +167,13 @@ public class TaxAdminScreen extends Screen {
     private boolean apply() {
         try {
             long number = Long.parseLong(value.trim());
+            String ruleKey = PriceRules.normalizeRateKey(key);
             if (minimumsTab) {
-                String item = PriceRules.normalizeItemKey(key);
-                new PriceRules(0, Map.of(), Map.of(item, number));
-                minimums.put(item, number);
+                new PriceRules(0, Map.of(), Map.of(ruleKey, number));
+                minimums.put(ruleKey, number);
             } else {
-                String rateKey = PriceRules.normalizeRateKey(key);
                 new PriceRules(Math.toIntExact(number), Map.of(), Map.of());
-                rates.put(rateKey, (int) number);
+                rates.put(ruleKey, (int) number);
             }
         } catch (IllegalArgumentException | ArithmeticException e) {
             error = Component.translatable("numismaticstax.gui.error.invalid");

@@ -20,7 +20,7 @@ public class PricingTest {
     public static void main(String[] args) {
         var r = new PriceRules(5, Map.of("#food", 23, "@create", 10, "create:wrench", 0, "#c:ingots", 30),
                 Map.of("diamond", 64L));
-        check(r.quote("minecraft:bread", Set.of("#food"), 100, 1, false).total() == 123, "food");
+        check(r.quote("minecraft:bread", Set.of("#food"), 100, 1, false).net() == 77, "food");
         check(r.quote("minecraft:bread", Set.of("#food"), 13, 1, false).tax() == 3, "round up");
         check(r.quote("minecraft:stone", Set.of(), 1, 1, false).tax() == 1, "1 spur rounds up");
         check(r.quote("minecraft:stone", Set.of(), 0, 1, false).tax() == 0, "free");
@@ -69,10 +69,10 @@ public class PricingTest {
 
             int[] price = new int[V.length];
             price[random.nextInt(4)] = random.nextInt(5);
-            long tax = random.nextInt(50), card = random.nextInt(500);
-            var p = Money.payout(1 + random.nextInt(8), price, tax, V, have, card);
+            long card = random.nextInt(500);
+            var p = Money.payout(1 + random.nextInt(8), price, V, have, card);
             check(p.cardSpurs() <= card, "card limit");
-            check(p.cardSpurs() + value(have) - value(p.coinsLeft()) == p.trades() * (value(price) + tax),
+            check(p.cardSpurs() + value(have) - value(p.coinsLeft()) == p.trades() * value(price),
                     "payout conserves money");
         }
         check(Arrays.equals(TradeSplit.shares(128, TradeSplit.Payer.EQUAL), new long[]{64, 64}), "split");
@@ -93,6 +93,18 @@ public class PricingTest {
         check(TradeSplit.plan(64, V, new int[]{0, 0, 0, 1, 0, 0}, 64).bank() == 0, "inventory first");
         check(CogAmount.of(143).equals(new CogAmount(2, 15)), "143 spurs");
         check(CogAmount.of(128).equals(new CogAmount(2, 0)) && CogAmount.of(15).equals(new CogAmount(0, 15)), "cogs");
+        var m = new PriceRules(0, Map.of(), Map.of("@create", 5L, "#food", 8L, "#c:ingots", 20L, "apple", 2L, "create:wrench", 0L));
+        check(m.minimumFor("minecraft:apple", Set.of("#food")) == 2, "item min beats tag");
+        check(m.minimumFor("create:x", Set.of("#food", "#c:ingots")) == 20, "highest tag min");
+        check(m.minimumFor("create:x", Set.of("#food")) == 8, "tag min beats mod");
+        check(m.minimumFor("create:cog", Set.of()) == 5, "mod min");
+        check(m.minimumFor("create:wrench", Set.of()) == 0, "exempt item");
+        check(m.minimumFor("minecraft:stone", Set.of()) == 0, "no min");
+        check(m.quote("create:cog", Set.of(), 19, 4, false).belowMinimum(), "mod min per item");
+        var over = new PriceRules(200, Map.of(), Map.of()).quote("minecraft:stone", Set.of(), 50, 1, false);
+        check(over.tax() == 50 && over.net() == 0, "tax capped at price");
+        var eight = new PriceRules(23, Map.of(), Map.of()).quote("minecraft:stone", Set.of(), 512, 1, false);
+        check(eight.tax() == 118 && eight.net() == 394, "8 cogs at 23%");
         System.out.println("All pricing tests passed");
     }
 }

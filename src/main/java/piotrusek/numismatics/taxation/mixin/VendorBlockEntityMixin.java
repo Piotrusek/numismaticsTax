@@ -38,7 +38,7 @@ public abstract class VendorBlockEntityMixin {
         if (numismaticstax$self().isCreativeVendor()) {
             return original.call(behaviour, player, hand, addToSource, reason, maxTrades);
         }
-        return VendorTax.sell(numismaticstax$self(), behaviour, player, hand, reason, maxTrades);
+        return VendorTax.sell(numismaticstax$self(), player, hand, reason, maxTrades);
     }
 
     @WrapOperation(method = "tryBuyFrom", at = @At(value = "INVOKE", target =
@@ -49,8 +49,19 @@ public abstract class VendorBlockEntityMixin {
         return VendorTax.buy(numismaticstax$self(), behaviour, inventory, card, maxTrades, simulate, reason);
     }
 
+    @WrapOperation(method = "tryBuyFrom", at = @At(value = "INVOKE", target =
+            "Ldev/ithundxr/createnumismatics/content/backend/behaviours/SliderStylePriceBehaviour;pay(Lnet/minecraft/world/entity/player/Player;)V"))
+    private void numismaticstax$payAfterTax(SliderStylePriceBehaviour behaviour, Player player,
+                                            Operation<Void> original) {
+        if (numismaticstax$self().isCreativeVendor()) {
+            original.call(behaviour, player);
+        } else {
+            VendorTax.payPlayer(numismaticstax$self(), player);
+        }
+    }
+
     @Inject(method = "hasEnoughMoney", at = @At("HEAD"), cancellable = true)
-    private void numismaticstax$fundsIncludeTax(CallbackInfoReturnable<Boolean> cir) {
+    private void numismaticstax$checkOwnerFunds(CallbackInfoReturnable<Boolean> cir) {
         VendorBlockEntity self = numismaticstax$self();
         if (!self.isCreativeVendor() && !self.getFilterItem().isEmpty()) {
             cir.setReturnValue(VendorTax.buy(self, price, inventory, self.getDeductable(), 1, true,

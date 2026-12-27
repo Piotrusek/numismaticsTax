@@ -44,10 +44,9 @@ public final class Money {
     public record Payout(int trades, long cardSpurs, int[] coinsLeft) {}
 
     /**
-     * The seller receives the listed coins; missing coins are covered by the card (as in Numismatics).
-     * Tax is charged on top, from the card first and then from stored coins.
+     * The owner pays the listed coins; missing coins are covered by the card (as in Numismatics).
      */
-    public static Payout payout(int maxTrades, int[] price, long taxPerTrade, int[] values, int[] stored, long cardMax) {
+    public static Payout payout(int maxTrades, int[] price, int[] values, int[] stored, long cardMax) {
         int[] coins = stored.clone();
         long card = 0;
         int trades = 0;
@@ -60,10 +59,6 @@ public final class Money {
                 nextCard += (long) (price[i] - fromStorage) * values[i];
             }
             if (nextCard > cardMax) break;
-            long taxFromCard = Math.min(taxPerTrade, cardMax - nextCard);
-            nextCard += taxFromCard;
-            next = pay(taxPerTrade - taxFromCard, values, next);
-            if (next == null) break;
             coins = next;
             card = nextCard;
             trades++;

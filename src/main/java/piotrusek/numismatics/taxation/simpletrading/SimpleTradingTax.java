@@ -83,12 +83,8 @@ public final class SimpleTradingTax {
         Payer next = current == Payer.EQUAL ? me : current == me ? other : Payer.EQUAL;
         state(session).numismaticstax$setPayer(next);
 
-        session.onContainerChanged(); // Simple Trading resets both ready states
+        state(session).numismaticstax$resetReady(); // silently: the buttons show what changed
         updatePayerButton(session);
-        Component notice = Component.translatable("numismaticstax.trade.changed",
-                player.getName().getString(), payerName(session)).withStyle(ChatFormatting.GOLD);
-        session.getPlayerA().sendSystemMessage(notice);
-        session.getPlayerB().sendSystemMessage(notice);
         return true;
     }
 

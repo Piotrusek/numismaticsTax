@@ -10,8 +10,9 @@ import java.util.regex.Pattern;
  * Tax rates and minimum prices. Pure Java so it can be tested without Minecraft.
  * All money is in spurs. Rates are whole percents.
  *
- * Rate keys: "mod:item", "#namespace:tag", "#food" (anything edible) or "@modid".
- * Priority: exact item, then matching tags (highest rate wins), then mod, then default.
+ * Keys (tax and minimum): "mod:item", "#namespace:tag", "#food" (anything edible) or "@modid".
+ * Priority: exact item, then matching tags (highest value wins), then mod, then the default
+ * (for minimum prices the default is no minimum).
  */
 public record PriceRules(int defaultPercent, Map<String, Integer> rates, Map<String, Long> minimums) {
     public static final int MAX_PERCENT = 10_000;
@@ -32,7 +33,7 @@ public record PriceRules(int defaultPercent, Map<String, Integer> rates, Map<Str
         minimums.forEach((key, value) -> {
             if (value == null || value < 0 || value > MAX_MINIMUM)
                 throw new IllegalArgumentException("Invalid minimum for " + key);
-            m.put(normalizeItemKey(key), value);
+            m.put(normalizeRateKey(key), value);
         });
         rates = Collections.unmodifiableMap(r);
         minimums = Collections.unmodifiableMap(m);
@@ -65,22 +66,37 @@ public record PriceRules(int defaultPercent, Map<String, Integer> rates, Map<Str
         return normalizeItemKey(k);
     }
 
-    public record Quote(long base, int percent, long tax, long total, long minimum) {
+    /** The buyer pays {@code base}, the listed price. The tax is taken out of what the seller receives. */
+    public record Quote(long base, int percent, long tax, long minimum) {
+        public long net() {
+            return base - tax;
+        }
+
         public boolean belowMinimum() {
             return base < minimum;
         }
     }
 
     public int rateFor(String item, Set<String> tags) {
-        Integer exact = rates.get(item);
+        Integer rate = match(rates, item, tags);
+        return rate != null ? rate : defaultPercent;
+    }
+
+    /** Minimum price per single item; 0 if no rule matches. */
+    public long minimumFor(String item, Set<String> tags) {
+        Long minimum = match(minimums, item, tags);
+        return minimum != null ? minimum : 0L;
+    }
+
+    private static <T extends Comparable<T>> T match(Map<String, T> rules, String item, Set<String> tags) {
+        T exact = rules.get(item);
         if (exact != null) return exact;
-        int best = -1;
+        T best = null;
         for (String tag : tags) {
-            Integer rate = rates.get(tag);
-            if (rate != null && rate > best) best = rate;
+            T value = rules.get(tag);
+            if (value != null && (best == null || value.compareTo(best) > 0)) best = value;
         }
-        if (best >= 0) return best;
-        return rates.getOrDefault("@" + item.substring(0, item.indexOf(':')), defaultPercent);
+        return best != null ? best : rules.get("@" + item.substring(0, item.indexOf(':')));
     }
 
     /**
@@ -90,10 +106,11 @@ public record PriceRules(int defaultPercent, Map<String, Integer> rates, Map<Str
      */
     public Quote quote(String item, Set<String> tags, long base, int count, boolean exempt) {
         if (base < 0 || base > Integer.MAX_VALUE) throw new IllegalArgumentException("Invalid price");
-        if (exempt) return new Quote(base, 0, 0, base, 0);
+        if (exempt) return new Quote(base, 0, 0, 0);
         int percent = rateFor(item, tags);
-        long tax = (base * percent + 99) / 100; // round up to a whole spur
-        long minimum = minimums.getOrDefault(item, 0L) * Math.max(1, count);
-        return new Quote(base, percent, tax, base + tax, minimum);
+        // Round up to a whole spur; never more than the price itself.
+        long tax = Math.min(base, (base * percent + 99) / 100);
+        long minimum = minimumFor(item, tags) * Math.max(1, count);
+        return new Quote(base, percent, tax, minimum);
     }
 }
