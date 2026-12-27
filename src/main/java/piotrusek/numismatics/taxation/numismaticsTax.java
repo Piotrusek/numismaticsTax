@@ -24,7 +24,10 @@ public class numismaticsTax {
 
         NeoForge.EVENT_BUS.addListener((PermissionGatherEvent.Nodes event) -> Permissions.register(event));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> TaxCommands.register(event.getDispatcher()));
-        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> ConfigStore.load());
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> {
+            ConfigStore.load();
+            TradeConfig.load();
+        });
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> Treasury.onServerStarted(event.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             if (event.getServer().getTickCount() % 100 == 0) Treasury.syncAccess(event.getServer());

@@ -13,26 +13,20 @@ tasks.named('wrapper', Wrapper).configure {
     // (Verify by checking gradle/wrapper/gradle-wrapper.properties to see if distributionUrl now points to `-all`)
     distributionType = Wrapper.DistributionType.BIN
 }
-def versionFile = file("build-version.txt")
 
-def buildVersion = versionFile.exists()
-        ? versionFile.text.trim().toInteger()
-        : 1
+// The version is 1.<number in build-version.txt>; the number goes up after each successful build.
+def versionFile = file("build-version.txt")
+def buildVersion = versionFile.exists() ? versionFile.text.trim().toInteger() : 1
 
 version = "1.${buildVersion}"
 
-base {
-    archivesName = 'BackupUtils'
-}
-
-tasks.register('incrementVersion') {
-    doLast {
-        versionFile.text = (buildVersion + 1).toString()
-    }
-}
-
 tasks.named('build') {
-    finalizedBy('incrementVersion')
+    def counter = versionFile
+    def next = buildVersion + 1
+    // doLast only runs if everything before it succeeded, so failed builds don't use up a number
+    doLast {
+        counter.text = next.toString()
+    }
 }
 
 group = mod_group_id
@@ -143,6 +137,8 @@ dependencies {
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
+    // Optional Simple Trading support: needed to compile, not needed to run
+    compileOnly(files("libs/simpletrading-neoforge-1.2.0.jar"))
     // CreateNumismatics-1.1.0+neoforge-mc1.21.1.jar (CurseForge project 889722, file 8745418)
     implementation("curse.maven:create-numismatics-889722:${numismatics_file_id}") { transitive = false }
 }

@@ -31,7 +31,7 @@ public final class TaxCommands {
                 .then(Commands.literal("reload")
                         .requires(s -> Permissions.has(s, Permissions.ADMIN))
                         .executes(c -> {
-                            if (!ConfigStore.load()) {
+                            if (!ConfigStore.load() | !TradeConfig.load()) {
                                 c.getSource().sendFailure(Component.translatable("numismaticstax.reload.failed"));
                                 return 0;
                             }
@@ -59,7 +59,7 @@ public final class TaxCommands {
             return 0;
         }
         int balance = Treasury.account().getBalance();
-        source.sendSuccess(() -> Component.translatable("numismaticstax.treasury.balance", balance), false);
+        source.sendSuccess(() -> Component.translatable("numismaticstax.treasury.balance", MoneyText.of(balance)), false);
         return balance;
     }
 
@@ -68,13 +68,13 @@ public final class TaxCommands {
         BankAccount treasury = Treasury.account();
         BankAccount own = Numismatics.BANK.getOrCreateAccount(player.getUUID(), BankAccount.Type.PLAYER);
         if (!treasury.deduct(amount, false)) {
-            source.sendFailure(Component.translatable("numismaticstax.treasury.insufficient", treasury.getBalance()));
+            source.sendFailure(Component.translatable("numismaticstax.treasury.insufficient", MoneyText.of(treasury.getBalance())));
             return 0;
         }
         own.deposit(amount);
         numismaticsTax.LOGGER.info("{} ({}) withdrew {} spurs from the treasury",
                 player.getGameProfile().getName(), player.getUUID(), amount);
-        source.sendSuccess(() -> Component.translatable("numismaticstax.treasury.withdrawn", amount), true);
+        source.sendSuccess(() -> Component.translatable("numismaticstax.treasury.withdrawn", MoneyText.of(amount)), true);
         return amount;
     }
 

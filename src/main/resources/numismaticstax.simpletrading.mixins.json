@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "piotrusek.numismatics.taxation.simpletrading.mixin",
+  "plugin": "piotrusek.numismatics.taxation.compat.SimpleTradingMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["TradeSessionMixin", "TradeGuiMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

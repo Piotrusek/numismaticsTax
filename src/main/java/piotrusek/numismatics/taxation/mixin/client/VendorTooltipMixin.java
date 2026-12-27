@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import piotrusek.numismatics.taxation.MoneyText;
 import piotrusek.numismatics.taxation.VendorTax;
 import piotrusek.numismatics.taxation.client.ClientPayloads;
 import piotrusek.numismatics.taxation.pricing.PriceRules;
@@ -24,15 +25,15 @@ public abstract class VendorTooltipMixin {
         if (quote == null) return;
 
         boolean buying = self.getMode() == VendorBlockEntity.Mode.BUY;
-        numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.net", quote.base()),
+        numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.net", MoneyText.of(quote.base())),
                 ChatFormatting.GRAY);
-        numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.tax", quote.percent(), quote.tax()),
+        numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.tax", quote.percent(), MoneyText.of(quote.tax())),
                 ChatFormatting.GRAY);
         numismaticstax$line(tooltip, Component.translatable(
-                buying ? "numismaticstax.price.owner_pays" : "numismaticstax.price.gross", quote.total()),
+                buying ? "numismaticstax.price.owner_pays" : "numismaticstax.price.gross", MoneyText.of(quote.total())),
                 ChatFormatting.GOLD);
         if (buying) {
-            numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.you_receive", quote.base()),
+            numismaticstax$line(tooltip, Component.translatable("numismaticstax.price.you_receive", MoneyText.of(quote.base())),
                     ChatFormatting.GREEN);
         }
         if (quote.belowMinimum()) {

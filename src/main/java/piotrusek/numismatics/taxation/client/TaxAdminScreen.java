@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import piotrusek.numismatics.taxation.ConfigStore;
+import piotrusek.numismatics.taxation.MoneyText;
 import piotrusek.numismatics.taxation.net.Payloads;
 import piotrusek.numismatics.taxation.pricing.PriceRules;
 
@@ -76,9 +77,9 @@ public class TaxAdminScreen extends Screen {
         scroll = Math.max(0, Math.min(scroll, keys.size() - visibleRows()));
         for (int i = 0; i < visibleRows() && scroll + i < keys.size(); i++) {
             String entry = keys.get(scroll + i);
-            String shown = minimumsTab ? minimums.get(entry) + " \u00a4" : rates.get(entry) + "%";
+            Component shown = minimumsTab ? MoneyText.of(minimums.get(entry)) : Component.literal(rates.get(entry) + "%");
             int y = TOP + i * ROW;
-            addRenderableWidget(Button.builder(Component.literal(entry + "  =  " + shown), b -> {
+            addRenderableWidget(Button.builder(Component.literal(entry + "  =  ").append(shown), b -> {
                 key = entry;
                 value = Long.toString(minimumsTab ? minimums.get(entry) : rates.get(entry));
                 rebuildWidgets();

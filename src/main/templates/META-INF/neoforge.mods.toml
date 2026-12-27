@@ -53,6 +53,9 @@ Add taxes to create numismatics!
 [[mixins]]
 config="${mod_id}.mixins.json"
 
+[[mixins]]
+config="${mod_id}.simpletrading.mixins.json"
+
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
 #[[accessTransformers]]
@@ -103,5 +106,12 @@ config="${mod_id}.mixins.json"
     modId="numismatics"
     type="required"
     versionRange="[1.1.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="simpletrading"
+    type="optional"
+    versionRange="[1.2.0,1.3.0)"
     ordering="AFTER"
     side="BOTH"

@@ -42,7 +42,7 @@ public final class VendorTax {
     }
 
     public static Component belowMinimumMessage(PriceRules.Quote quote) {
-        return Component.translatable("numismaticstax.below_minimum", quote.minimum());
+        return Component.translatable("numismaticstax.below_minimum", MoneyText.of(quote.minimum()));
     }
 
     private static int[] coinValues() {
@@ -58,7 +58,7 @@ public final class VendorTax {
         PriceRules.Quote quote = quote(vendor, ConfigStore.rules());
         if (quote == null) return 0;
         if (quote.belowMinimum()) {
-            reason.setMessage(Component.translatable("numismaticstax.below_minimum", quote.minimum()));
+            reason.setMessage(Component.translatable("numismaticstax.below_minimum", MoneyText.of(quote.minimum())));
             return 0;
         }
         if (quote.total() > Integer.MAX_VALUE) return 0;

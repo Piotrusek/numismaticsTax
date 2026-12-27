@@ -1,13 +1,17 @@
 # numismaticsTax
 
-Vendor taxes and minimum prices for Create: Numismatics 1.1.0
-Install required on server and client.
+Vendor taxes and minimum prices for Create: Numismatics 1.1.0 (NeoForge 1.21.1, Create 6.0.10).
+Install on **both** the server and every client.
 
 ## Build
 
     ./gradlew build        (Windows: gradlew.bat build)     needs Java 21 and internet
 
-## Overview
+The jar appears in `build/libs/`. Pushing to GitHub also builds it (Actions tab, artifact "mod-jar").
+
+**Status:** this has not been compiled against Minecraft or run in game yet. See "First test".
+
+## Rules
 
 * Only normal vendors are affected. Creative vendors are not taxed and have no minimum.
   Salepoints and depositors are not affected.
@@ -20,6 +24,18 @@ Install required on server and client.
   `#food` means anything edible. Other tags are written in full, e.g. `#c:ingots`.
 * Minimum prices are per single item, before tax: a trade of 4 needs 4 x the minimum.
   A vendor priced below it refuses to trade, in both modes.
+
+## Trades (only if Simple Trading 1.2.x is installed)
+
+* Each completed trade is taxed 2 cogs in total. Cancelled trades are free.
+* A button under the ready buttons cycles: split equally / you pay it all / the other player pays it all.
+  Changing it sets both players back to Not Ready.
+* Coins in the player's inventory are used first, then their Numismatics bank account. A larger coin is
+  broken (change returned) only if the bank can't cover the rest.
+* If either player can't pay, nothing is taken and the trade stays open.
+* Amount: `config/numismaticstax/trading.json`, e.g. `{ "tradeTaxAmount": 2, "tradeTaxCoin": "cog" }`
+  (coins: spur, bevel, sprocket, cog, crown, sun; 0 turns it off). Apply with `/numismaticstax reload`.
+  An odd number of spurs split equally rounds both halves up.
 
 ## Commands (NeoForge permission nodes, so LuckPerms works)
 
@@ -41,7 +57,7 @@ Because access needs the player to be online, their vendors can't spend treasury
 
 ## Config
 
-`config/numismaticstax/pricing.json`:
+`config/numismaticstax/pricing.json` (previous version kept as `pricing.json.bak`):
 
     {
       "defaultTaxPercent": 10,
@@ -59,3 +75,5 @@ The default rate on first start is 10%. To move the folder, change `FOLDER` in `
 4. Check a creative vendor is unchanged, and that a price below a minimum is refused.
 5. Join a dedicated server (not only single player) and open the admin GUI.
 6. Remove `treasury.card` from a player and confirm their card stops working.
+7. With Simple Trading: trade with coins in the inventory, then with only bank money, then with neither.
+8. Press ready, change who pays: both must be Not Ready again. Also start the game without Simple Trading.

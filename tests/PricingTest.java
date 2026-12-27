@@ -1,6 +1,8 @@
 import java.util.*;
+import piotrusek.numismatics.taxation.pricing.CogAmount;
 import piotrusek.numismatics.taxation.pricing.Money;
 import piotrusek.numismatics.taxation.pricing.PriceRules;
+import piotrusek.numismatics.taxation.pricing.TradeSplit;
 
 public class PricingTest {
     static final int[] V = {1, 8, 16, 64, 512, 4096};
@@ -73,6 +75,24 @@ public class PricingTest {
             check(p.cardSpurs() + value(have) - value(p.coinsLeft()) == p.trades() * (value(price) + tax),
                     "payout conserves money");
         }
+        check(Arrays.equals(TradeSplit.shares(128, TradeSplit.Payer.EQUAL), new long[]{64, 64}), "split");
+        check(Arrays.equals(TradeSplit.shares(3, TradeSplit.Payer.EQUAL), new long[]{2, 2}), "odd split");
+        check(Arrays.equals(TradeSplit.shares(128, TradeSplit.Payer.B), new long[]{0, 128}), "B pays");
+        for (int n = 0; n < 20000; n++) {
+            int[] have = new int[V.length];
+            for (int i = 0; i < V.length; i++) have[i] = random.nextInt(3);
+            long owed = random.nextInt(3000), bank = random.nextInt(600);
+            var plan = TradeSplit.plan(owed, V, have, bank);
+            check((plan != null) == (value(have) + bank >= owed), "trade affordability");
+            if (plan == null) continue;
+            check(plan.bank() >= 0 && plan.bank() <= bank && plan.change() >= 0, "trade bounds");
+            for (int i = 0; i < V.length; i++) check(plan.coins()[i] <= have[i], "only held coins");
+            check(value(plan.coins()) + plan.bank() - plan.change() == owed, "trade conserves money");
+        }
+        check(TradeSplit.plan(64, V, new int[]{0, 0, 0, 0, 1, 0}, 64).bank() == 64, "bank before breaking a crown");
+        check(TradeSplit.plan(64, V, new int[]{0, 0, 0, 1, 0, 0}, 64).bank() == 0, "inventory first");
+        check(CogAmount.of(143).equals(new CogAmount(2, 15)), "143 spurs");
+        check(CogAmount.of(128).equals(new CogAmount(2, 0)) && CogAmount.of(15).equals(new CogAmount(0, 15)), "cogs");
         System.out.println("All pricing tests passed");
     }
 }
