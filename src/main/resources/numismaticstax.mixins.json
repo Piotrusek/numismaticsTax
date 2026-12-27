@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "piotrusek.numismatics.taxation.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["VendorBlockEntityMixin"],
+  "client": ["client.VendorTooltipMixin", "client.VendorScreenMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
